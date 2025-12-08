@@ -4,5 +4,11 @@
   "scripts": {
     "dev": "npx serve kaito.com -p 5173",
     "build": "echo '✅ Static website - no build needed. All files ready for deployment!'"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.2.1",
+    "multer": "^2.0.2",
+    "uuid": "^13.0.0"
   }
 }

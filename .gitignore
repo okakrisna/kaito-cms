@@ -1,8 +1,7 @@
-# Keep repo complete: include all assets
-# Only ignore typical development caches and OS files
-__pycache__/
-*.pyc
-.vscode/
+node_modules
+.env
+data/db.json
+kaito.com/wp-content/uploads/
 .DS_Store
-Thumbs.db
-
+__pycache__
+*.pyc

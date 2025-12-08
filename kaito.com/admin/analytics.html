@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sales Analytics - Wedding Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
     <style>
         * {
@@ -23,7 +23,7 @@
         .header {
             background: white;
             padding: 20px 40px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -90,7 +90,7 @@
             background: white;
             padding: 24px;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             display: flex;
             align-items: center;
             gap: 16px;
@@ -106,10 +106,21 @@
             font-size: 24px;
         }
 
-        .stat-icon.blue { background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); }
-        .stat-icon.green { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); }
-        .stat-icon.purple { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
-        .stat-icon.pink { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        .stat-icon.pink {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
 
         .stat-content h3 {
             font-size: 28px;
@@ -126,7 +137,7 @@
             background: white;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             margin-bottom: 30px;
         }
 
@@ -174,7 +185,7 @@
             background: white;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             margin-bottom: 30px;
         }
 
@@ -284,7 +295,8 @@
                 font-size: 12px;
             }
 
-            th, td {
+            th,
+            td {
                 padding: 8px;
             }
         }
@@ -387,7 +399,7 @@
         .calendar-day:hover {
             border-color: #4299e1;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .calendar-day.other-month {
@@ -597,6 +609,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="header">
         <h1>📊 Sales Analytics</h1>
@@ -669,7 +682,8 @@
                     <div class="calendar-right">
                         <div id="day-details">
                             <div class="empty-state">
-                                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#cbd5e0" stroke-width="1.5">
+                                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#cbd5e0"
+                                    stroke-width="1.5">
                                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                     <line x1="16" y1="2" x2="16" y2="6"></line>
                                     <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -739,48 +753,59 @@
         </div>
     </div>
 
-    <div id="addSaleModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+    <div id="addSaleModal"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div
+            style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
             <h2 style="margin-bottom: 20px; color: #2d3748;">Add New Sale</h2>
             <form id="addSaleForm" onsubmit="submitSale(event)">
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Template:</label>
-                    <select id="sale-template" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                    <label
+                        style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Template:</label>
+                    <select id="sale-template" required
+                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
                         <option value="">Select Template</option>
                         <option value="timeless">Timeless</option>
                         <option value="elegant">Elegant</option>
                     </select>
                 </div>
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Couple Names:</label>
-                    <input type="text" id="sale-couple" required placeholder="e.g., John & Jane" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Couple
+                        Names:</label>
+                    <input type="text" id="sale-couple" required placeholder="e.g., John & Jane"
+                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
                 </div>
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Sale Date:</label>
-                    <input type="date" id="sale-date" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Sale
+                        Date:</label>
+                    <input type="date" id="sale-date" required
+                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
                 </div>
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Price (Rp):</label>
-                    <input type="number" id="sale-price" required placeholder="e.g., 150000" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Price
+                        (Rp):</label>
+                    <input type="number" id="sale-price" required placeholder="e.g., 150000"
+                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
                 </div>
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Notes (Optional):</label>
-                    <textarea id="sale-notes" placeholder="Additional notes..." rows="3" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;"></textarea>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #2d3748;">Notes
+                        (Optional):</label>
+                    <textarea id="sale-notes" placeholder="Additional notes..." rows="3"
+                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;"></textarea>
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" onclick="closeAddSaleModal()" style="padding: 10px 20px; border: none; border-radius: 8px; background: #e2e8f0; color: #2d3748; cursor: pointer; font-weight: 600;">Cancel</button>
-                    <button type="submit" style="padding: 10px 20px; border: none; border-radius: 8px; background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white; cursor: pointer; font-weight: 600;">Add Sale</button>
+                    <button type="button" onclick="closeAddSaleModal()"
+                        style="padding: 10px 20px; border: none; border-radius: 8px; background: #e2e8f0; color: #2d3748; cursor: pointer; font-weight: 600;">Cancel</button>
+                    <button type="submit"
+                        style="padding: 10px 20px; border: none; border-radius: 8px; background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white; cursor: pointer; font-weight: 600;">Add
+                        Sale</button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://fnewihswvgtgzzsfaeis.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuZXdpaHN3dmd0Z3p6c2ZhZWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5NzAwNzcsImV4cCI6MjA3OTU0NjA3N30.0OiXAfBDe5qGw8us5i9rjfNR75XdS0RlFojhy_RhKsY';
-
-        // Initialize Supabase client
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const API_BASE = '/api';
 
         let allSales = [];
         let filteredSales = [];
@@ -789,108 +814,33 @@
 
         async function loadSales() {
             try {
-                // Load manual sales (with fallback if table doesn't exist)
-                let manualSales = [];
-                try {
-                    const manualResponse = await fetch(`${SUPABASE_URL}/rest/v1/template_sales?select=*&order=sale_date.desc`, {
-                        headers: {
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY
-                        }
-                    });
+                // Load completed orders from local API
+                const response = await fetch(`${API_BASE}/projects`);
+                if (!response.ok) throw new Error('Failed to load projects');
 
-                    if (manualResponse.ok) {
-                        manualSales = await manualResponse.json();
-                        console.log('Manual sales loaded:', manualSales.length);
-                    } else {
-                        console.warn('Manual sales table not found, using only completed orders');
-                    }
-                } catch (err) {
-                    console.warn('Error loading manual sales:', err);
-                    // Continue with empty manual sales
-                }
+                const projects = await response.json();
 
-                // Load completed orders from timeless_content using Supabase client
-                let completedOrders = [];
-                try {
-                    console.log('Fetching completed orders using Supabase client...');
-                    // Query ALL columns with * to avoid column name issues
-                    const { data, error } = await supabase
-                        .from('timeless_content')
-                        .select('*')
-                        .eq('status', 'completed');
-
-                    if (error) {
-                        console.error('Supabase error:', error);
-                    } else {
-                        // Transform and add defaults
-                        completedOrders = (data || []).map(order => ({
-                            id: order.id,
-                            couple_names: order.couple_names || 'Unknown',
-                            template_name: order.template_name || 'timeless',
-                            completed_at: order.completed_at || order.created_at,
-                            price: order.price || 0
-                        }));
-                        console.log('Completed orders loaded:', completedOrders.length);
-                        console.log('Orders data:', completedOrders);
-                    }
-                } catch (err) {
-                    console.error('Error loading completed orders:', err);
-                    // Continue with empty orders
-                }
-
-                // Transform completed orders to sales format
-                console.log('Before filter - orders:', completedOrders);
-                console.log('Checking completed_at for each order:');
-                completedOrders.forEach((order, index) => {
-                    console.log(`Order ${index}:`, {
-                        id: order.id,
-                        couple_names: order.couple_names,
-                        completed_at: order.completed_at,
-                        hasCompletedAt: !!order.completed_at
-                    });
-                });
-
-                const orderSales = completedOrders
-                    .filter(order => {
-                        const hasDate = !!order.completed_at;
-                        if (!hasDate) {
-                            console.warn('Order missing completed_at:', order);
-                        }
-                        return hasDate;
-                    })
-                    .map(order => ({
-                        id: `order-${order.id}`,
-                        template_name: order.template_name || 'timeless',
-                        couple_names: order.couple_names || 'Unnamed',
-                        sale_date: order.completed_at.split('T')[0], // Use completion date
-                        price: parseFloat(order.price) || 0,
+                // Filter for completed projects and transform to sales format
+                const orderSales = projects
+                    .filter(project => project.status === 'completed' && project.completed_at)
+                    .map(project => ({
+                        id: `order-${project.id}`,
+                        template_name: project.template_name || 'timeless',
+                        couple_names: project.couple_names || 'Unnamed',
+                        sale_date: project.completed_at.split('T')[0],
+                        price: parseFloat(project.price) || 0,
                         notes: `Auto-generated from completed order`,
-                        source: 'order' // Mark as auto-generated
+                        source: 'order'
                     }));
 
-                console.log('After transformation - orderSales:', orderSales);
-
-                // Mark manual sales
-                const markedManualSales = manualSales.map(sale => ({
-                    ...sale,
-                    source: 'manual'
-                }));
-
-                // Combine both sources
-                allSales = [...markedManualSales, ...orderSales];
+                // In a real app, we might also fetch manual sales from a separate endpoint
+                // For now, we'll just use the order sales
+                allSales = [...orderSales];
 
                 // Sort by date descending
                 allSales.sort((a, b) => new Date(b.sale_date) - new Date(a.sale_date));
 
                 filteredSales = allSales;
-
-                console.log('===== SALES SUMMARY =====');
-                console.log('Manual sales:', manualSales.length);
-                console.log('Order sales:', orderSales.length);
-                console.log('Total sales:', allSales.length);
-                console.log('All sales data:', allSales);
-                console.log('========================');
 
                 updateStats();
                 updateMetrics();
@@ -1046,7 +996,7 @@
                             padding: 12,
                             displayColors: true,
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     if (context.datasetIndex === 0) {
                                         return 'Revenue: Rp ' + (context.parsed.y * 1000).toLocaleString('id-ID');
                                     } else {
@@ -1272,7 +1222,7 @@
             const now = new Date();
             let startDate = null;
 
-            switch(period) {
+            switch (period) {
                 case 'today':
                     startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
                     break;
@@ -1296,30 +1246,6 @@
             filteredSales = allSales.filter(sale => {
                 const saleDate = new Date(sale.sale_date);
                 return saleDate >= startDate;
-            });
-
-            updateStats();
-            renderCalendar();
-            renderSalesTable();
-        }
-
-        function applyDateFilter() {
-            const dateFrom = document.getElementById('date-from').value;
-            const dateTo = document.getElementById('date-to').value;
-
-            if (!dateFrom && !dateTo) {
-                filteredSales = allSales;
-            } else {
-                filteredSales = allSales.filter(sale => {
-                    const saleDate = new Date(sale.sale_date);
-                    const from = dateFrom ? new Date(dateFrom) : new Date('1900-01-01');
-                    const to = dateTo ? new Date(dateTo) : new Date('2100-12-31');
-                    return saleDate >= from && saleDate <= to;
-                });
-            }
-
-            document.querySelectorAll('.filter-chip').forEach(chip => {
-                chip.classList.remove('active');
             });
 
             updateStats();
@@ -1353,71 +1279,20 @@
 
         async function submitSale(event) {
             event.preventDefault();
-
-            const saleData = {
-                template_name: document.getElementById('sale-template').value,
-                couple_names: document.getElementById('sale-couple').value,
-                sale_date: document.getElementById('sale-date').value,
-                price: parseFloat(document.getElementById('sale-price').value),
-                notes: document.getElementById('sale-notes').value || null
-            };
-
-            try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/template_sales`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=minimal'
-                    },
-                    body: JSON.stringify(saleData)
-                });
-
-                if (!response.ok) {
-                    throw new Error('Failed to add sale');
-                }
-
-                alert('Sale added successfully!');
-                closeAddSaleModal();
-                loadSales();
-
-            } catch (error) {
-                console.error('Error adding sale:', error);
-                alert('Error adding sale. Please try again.');
-            }
+            // In a real app, we would POST to a sales endpoint
+            // For now, we'll just alert that this feature is limited in local mode
+            alert('Manual sales creation is not fully supported in local mode yet. Sales are auto-generated from completed orders.');
+            closeAddSaleModal();
         }
 
         async function deleteSale(id) {
-            if (!confirm('Are you sure you want to delete this sale?')) {
-                return;
-            }
-
-            try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/template_sales?id=eq.${id}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error('Failed to delete sale');
-                }
-
-                alert('Sale deleted successfully!');
-                loadSales();
-
-            } catch (error) {
-                console.error('Error deleting sale:', error);
-                alert('Error deleting sale. Please try again.');
-            }
+            // In a real app, we would DELETE from a sales endpoint
+            alert('Manual sales deletion is not fully supported in local mode yet.');
         }
 
         window.addEventListener('DOMContentLoaded', loadSales);
 
-        window.addEventListener('click', function(event) {
+        window.addEventListener('click', function (event) {
             const modal = document.getElementById('addSaleModal');
             if (event.target === modal) {
                 closeAddSaleModal();
@@ -1425,4 +1300,5 @@
         });
     </script>
 </body>
+
 </html>

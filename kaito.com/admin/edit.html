@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,8 +161,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .section-header {
@@ -407,16 +415,16 @@
             }
         }
     </style>
-    <!-- Supabase JS Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header">
             <h2 id="page-title">✨ Edit Project</h2>
             <p id="page-subtitle">Loading...</p>
-            <div style="margin-top: 12px; padding: 8px 12px; background: var(--bg-tertiary); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--primary); display: none;" id="template-badge">
+            <div style="margin-top: 12px; padding: 8px 12px; background: var(--bg-tertiary); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--primary); display: none;"
+                id="template-badge">
                 <span id="template-name-display"></span>
             </div>
         </div>
@@ -708,126 +716,57 @@
     </main>
 
     <script>
-        const SUPABASE_URL = 'https://fnewihswvgtgzzsfaeis.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuZXdpaHN3dmd0Z3p6c2ZhZWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5NzAwNzcsImV4cCI6MjA3OTU0NjA3N30.0OiXAfBDe5qGw8us5i9rjfNR75XdS0RlFojhy_RhKsY';
-
-        // Initialize Supabase client
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        console.log('✅ Supabase client initialized');
+        // Local API Configuration
+        const API_BASE = '/api';
 
         const urlParams = new URLSearchParams(window.location.search);
         let PROJECT_ID = urlParams.get('id');
-
-        console.log('🔍 Initial PROJECT_ID:', PROJECT_ID);
-        console.log('🔍 Type:', typeof PROJECT_ID);
-        console.log('🔍 Is null:', PROJECT_ID === null);
-        console.log('🔍 Is string:', typeof PROJECT_ID === 'string');
-
-        // Decode and clean the ID
-        if (PROJECT_ID) {
-            PROJECT_ID = decodeURIComponent(PROJECT_ID).trim();
-            console.log('✅ Cleaned PROJECT_ID:', PROJECT_ID);
-        }
-
-        const REST_API_URL = `${SUPABASE_URL}/rest/v1/timeless_content`;
-        const ORDERS_API_URL = `${SUPABASE_URL}/rest/v1/orders`;
-        let currentProject = null;
-        let isFromOrder = false;
-
-        // Debug logging
-        console.log('=== EDIT PAGE DEBUG ===');
-        console.log('Full URL:', window.location.href);
-        console.log('Search params:', window.location.search);
-        console.log('Raw PROJECT_ID:', urlParams.get('id'));
-        console.log('Decoded PROJECT_ID:', PROJECT_ID);
-        console.log('Type of PROJECT_ID:', typeof PROJECT_ID);
 
         // Try to get from localStorage as fallback
         if (!PROJECT_ID) {
             const storedId = localStorage.getItem('editProjectId');
             if (storedId) {
-                console.log('Using ID from localStorage:', storedId);
                 PROJECT_ID = storedId;
             } else {
                 console.error('❌ No PROJECT_ID found in URL or localStorage');
-                // Show error and redirect to dashboard
-                document.getElementById('error-container').style.display = 'flex';
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 3000);
             }
         } else {
-            // Update localStorage with the current PROJECT_ID from URL
-            console.log('Updating localStorage with PROJECT_ID:', PROJECT_ID);
             localStorage.setItem('editProjectId', PROJECT_ID);
         }
 
+        let currentProject = null;
+
         // Section Navigation
         function showSection(sectionName, clickedElement) {
-            console.log('🔵 showSection called!');
-            console.log('  Section name:', sectionName);
-            console.log('  Clicked element:', clickedElement);
-
-            // Hide all sections
             document.querySelectorAll('.section-content').forEach(section => {
                 section.classList.remove('active');
             });
-
-            // Remove active from all nav items
             document.querySelectorAll('.nav-item').forEach(item => {
                 item.classList.remove('active');
             });
 
-            // Show selected section
             const targetSection = document.getElementById('section-' + sectionName);
-            console.log('  Target section:', targetSection);
             if (targetSection) {
                 targetSection.classList.add('active');
-                console.log('  ✅ Section activated:', sectionName);
-            } else {
-                console.error('  ❌ Section not found:', 'section-' + sectionName);
             }
 
-            // Set active nav item
             if (clickedElement) {
                 clickedElement.classList.add('active');
-                console.log('  ✅ Nav item activated');
             }
 
-            // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Initialize navigation event listeners
         function initNavigation() {
-            console.log('Initializing navigation...');
             const navItems = document.querySelectorAll('.nav-item');
-            console.log('Found nav items:', navItems.length);
-
-            navItems.forEach((item, index) => {
-                console.log(`Adding listener to nav item ${index}:`, item.getAttribute('data-section'));
-
-                item.addEventListener('click', function(e) {
-                    console.log('Nav item clicked!', this.getAttribute('data-section'));
+            navItems.forEach((item) => {
+                item.addEventListener('click', function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-
                     const sectionName = this.getAttribute('data-section');
                     showSection(sectionName, this);
                 });
-
-                // Add visual feedback on mousedown
-                item.addEventListener('mousedown', function() {
-                    console.log('Mousedown on nav item');
-                    this.style.opacity = '0.7';
-                });
-
-                item.addEventListener('mouseup', function() {
-                    this.style.opacity = '1';
-                });
             });
-
-            console.log('Navigation initialized successfully');
         }
 
         // Preview single image
@@ -837,7 +776,7 @@
 
             if (fileInput.files && fileInput.files[0]) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = function (e) {
                     preview.innerHTML = `<img src="${e.target.result}" style="width: 200px; height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;">`;
                 };
                 reader.readAsDataURL(fileInput.files[0]);
@@ -851,9 +790,9 @@
             preview.innerHTML = '';
 
             if (fileInput.files && fileInput.files.length > 0) {
-                Array.from(fileInput.files).forEach((file, index) => {
+                Array.from(fileInput.files).forEach((file) => {
                     const reader = new FileReader();
-                    reader.onload = function(e) {
+                    reader.onload = function (e) {
                         const div = document.createElement('div');
                         div.innerHTML = `<img src="${e.target.result}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;">`;
                         preview.appendChild(div);
@@ -863,98 +802,46 @@
             }
         }
 
-        // Convert image to base64 data URL
-        async function convertImageToDataURL(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
+        // Upload image to local server
+        async function uploadImage(file) {
+            const formData = new FormData();
+            formData.append('file', file);
 
-        // Upload gambar - convert to data URL
-        async function uploadImage(file, fieldName) {
-            return await convertImageToDataURL(file);
+            const response = await fetch(`${API_BASE}/upload`, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to upload image');
+            }
+
+            const result = await response.json();
+            return result.url;
         }
 
         // Upload multiple gallery images
         async function uploadGalleryImages(files) {
-            const uploadPromises = Array.from(files).map(async (file, index) => {
-                return await convertImageToDataURL(file);
-            });
+            const uploadPromises = Array.from(files).map(file => uploadImage(file));
             return await Promise.all(uploadPromises);
         }
 
-        // Load data saat halaman dibuka
+        // Load data
         async function loadData() {
             try {
-                console.log('=== LOADING PROJECT DATA ===');
-                console.log('Current URL:', window.location.href);
-                console.log('URL Search:', window.location.search);
-                console.log('PROJECT_ID:', PROJECT_ID);
-                console.log('Type:', typeof PROJECT_ID);
-
-                let data = null;
-
-                // First try loading from timeless_content
-                const contentUrl = `${REST_API_URL}?id=eq.${PROJECT_ID}&select=*`;
-                console.log('Trying timeless_content:', contentUrl);
-
-                let response = await fetch(contentUrl, {
-                    headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY
-                    }
-                });
-
-                let results = await response.json();
-                console.log('Timeless content results:', results);
-
-                // If not found in timeless_content, try orders table
-                if (!results || results.length === 0) {
-                    console.log('Not found in timeless_content, trying orders table...');
-                    const ordersUrl = `${ORDERS_API_URL}?id=eq.${PROJECT_ID}&select=*`;
-                    console.log('Trying orders:', ordersUrl);
-
-                    response = await fetch(ordersUrl, {
-                        headers: {
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY
-                        }
-                    });
-
-                    results = await response.json();
-                    console.log('Orders results:', results);
-
-                    if (results && results.length > 0) {
-                        isFromOrder = true;
-                        console.log('✅ Found in orders table!');
-                    }
-                }
-
-                if (!results || results.length === 0) {
-                    console.error('No results found in both tables for PROJECT_ID:', PROJECT_ID);
+                if (!PROJECT_ID) {
                     alert('❌ Project not found. Redirecting to dashboard...');
                     window.location.href = 'dashboard.html';
                     return;
                 }
 
-                data = results[0];
+                const response = await fetch(`${API_BASE}/projects/${PROJECT_ID}`);
+                if (!response.ok) throw new Error('Failed to load project');
+
+                const data = await response.json();
                 currentProject = data;
 
-                console.log('Project loaded successfully:', data);
-                console.log('Couple names:', data.couple_names);
-                console.log('Template name:', data.template_name);
-                console.log('Is from order:', isFromOrder);
-
-                // Ensure template_name has a default value
-                if (!data.template_name) {
-                    data.template_name = 'timeless'; // Default template
-                    console.log('No template specified, using default: timeless');
-                }
-
-                // Update page subtitle with project info
+                // Update page subtitle
                 const templateLabel = data.template_name === 'elegant' ? 'Elegant' : 'Timeless';
                 const templateEmoji = data.template_name === 'elegant' ? '✨' : '⏱️';
                 document.getElementById('page-subtitle').innerHTML = `
@@ -962,20 +849,13 @@
                     <span style="opacity: 0.5; font-size: 0.8em; margin-left: 10px;">(ID: ${PROJECT_ID})</span>
                 `;
 
-                // Show template badge in sidebar
+                // Show template badge
                 const templateBadge = document.getElementById('template-badge');
                 const templateDisplay = document.getElementById('template-name-display');
                 templateDisplay.textContent = '🎨 ' + templateLabel.toUpperCase() + ' TEMPLATE';
                 templateBadge.style.display = 'block';
 
-                // Set template_name hidden field BEFORE filling form
-                const templateInput = document.getElementById('template_name');
-                if (templateInput) {
-                    templateInput.value = data.template_name;
-                    console.log('Set template_name field to:', data.template_name);
-                }
-
-                // Fill form with data
+                // Fill form
                 fillFormData(data);
 
             } catch (error) {
@@ -985,7 +865,6 @@
             }
         }
 
-        // Safe element setter helper
         function safeSetValue(id, value, defaultValue = '') {
             const elem = document.getElementById(id);
             if (elem) {
@@ -994,150 +873,78 @@
                 } else {
                     elem.value = value || defaultValue;
                 }
-                return true;
-            } else {
-                console.warn(`⚠️ Element not found: ${id}`);
-                return false;
             }
         }
 
         function safeSetHTML(id, html) {
             const elem = document.getElementById(id);
-            if (elem) {
-                elem.innerHTML = html;
-                return true;
-            }
-            return false;
+            if (elem) elem.innerHTML = html;
         }
 
-        function safeSetAttribute(id, attr, value) {
-            const elem = document.getElementById(id);
-            if (elem) {
-                elem[attr] = value;
-                return true;
-            }
-            return false;
-        }
-
-        // Helper function to fill form with data
         function fillFormData(data) {
-            console.log('=== FILLING FORM DATA ===');
-            console.log('Data:', data);
+            safeSetValue('template_name', data.template_name, 'timeless');
+            safeSetValue('password_protected', data.password_protected);
+            safeSetValue('invitation_password', data.invitation_password);
+            safeSetValue('is_published', data.is_published !== false);
 
-            if (!data) {
-                console.error('No data provided to fillFormData');
-                return;
+            const passwordField = document.getElementById('password-field');
+            if (passwordField) {
+                passwordField.style.display = data.password_protected ? 'block' : 'none';
             }
 
-            try {
-                // Template selection
-                safeSetValue('template_name', data.template_name, 'timeless');
+            safeSetHTML('stat-views', data.views_count || 0);
+            safeSetHTML('stat-rsvp', data.rsvp_count || 0);
 
-                // Update preview links with slug
-                safeSetAttribute('preview-timeless', 'href', `../timeless/?slug=${data.slug}`);
-                safeSetAttribute('preview-elegant', 'href', `../elegant/?slug=${data.slug}`);
+            safeSetValue('couple_names', data.couple_names);
+            safeSetValue('groom_full_name', data.groom_full_name);
+            safeSetValue('bride_full_name', data.bride_full_name);
+            safeSetValue('wedding_title', data.wedding_title);
+            safeSetValue('wedding_date', data.wedding_date);
+            safeSetValue('venue_name', data.venue_name);
+            safeSetValue('venue_address', data.venue_address);
+            safeSetValue('venue_maps', data.venue_maps);
+            safeSetValue('ceremony_time', data.ceremony_time);
+            safeSetValue('reception_time', data.reception_time);
+            safeSetValue('thank_you_message', data.thank_you_message);
 
-                // Security & Privacy
-                safeSetValue('password_protected', data.password_protected);
-                safeSetValue('invitation_password', data.invitation_password);
-                safeSetValue('is_published', data.is_published !== false);
+            safeSetValue('background_image', data.background_section_1);
+            safeSetValue('groom_photo', data.background_section_2);
+            safeSetValue('bride_photo', data.background_section_3);
+            safeSetValue('hero_image', data.hero_background_image);
+            safeSetValue('livestreaming_image', data.livestreaming_image);
 
-                // Toggle password field visibility
-                const passwordField = document.getElementById('password-field');
-                if (passwordField) {
-                    passwordField.style.display = data.password_protected ? 'block' : 'none';
+            const imageStyle = 'max-width: 200px; max-height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;';
+
+            if (data.background_section_1) safeSetHTML('background_image_preview', `<img src="${data.background_section_1}" style="${imageStyle}">`);
+            if (data.background_section_2) safeSetHTML('groom_photo_preview', `<img src="${data.background_section_2}" style="${imageStyle}">`);
+            if (data.background_section_3) safeSetHTML('bride_photo_preview', `<img src="${data.background_section_3}" style="${imageStyle}">`);
+            if (data.hero_background_image) safeSetHTML('hero_image_preview', `<img src="${data.hero_background_image}" style="${imageStyle}">`);
+            if (data.livestreaming_image) safeSetHTML('livestreaming_image_preview', `<img src="${data.livestreaming_image}" style="${imageStyle}">`);
+
+            if (data.gallery_images && data.gallery_images.length > 0) {
+                const galleryPreview = document.getElementById('gallery_images_preview');
+                if (galleryPreview) {
+                    galleryPreview.innerHTML = '';
+                    data.gallery_images.forEach(url => {
+                        const div = document.createElement('div');
+                        div.innerHTML = `<img src="${url}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;">`;
+                        galleryPreview.appendChild(div);
+                    });
                 }
-
-                // Analytics
-                safeSetHTML('stat-views', data.views_count || 0);
-                safeSetHTML('stat-rsvp', data.rsvp_count || 0);
-                safeSetHTML('stat-last-viewed', data.last_viewed_at
-                    ? new Date(data.last_viewed_at).toLocaleString()
-                    : 'Never');
-
-                // Basic Information
-                safeSetValue('couple_names', data.couple_names);
-                safeSetValue('groom_full_name', data.groom_full_name);
-                safeSetValue('bride_full_name', data.bride_full_name);
-                safeSetValue('wedding_title', data.wedding_title || data.hero_title);
-                safeSetValue('wedding_date', data.wedding_date);
-
-                // Venue Details
-                safeSetValue('venue_name', data.venue_name || data.wedding_location);
-                safeSetValue('venue_address', data.venue_address);
-                safeSetValue('venue_maps', data.venue_maps);
-                safeSetValue('ceremony_time', data.ceremony_time);
-                safeSetValue('reception_time', data.reception_time);
-                safeSetValue('thank_you_message', data.thank_you_message || data.thanks_text);
-
-                // Photos - Set hidden inputs
-                safeSetValue('background_image', data.background_section_1 || data.background_image);
-                safeSetValue('groom_photo', data.background_section_2 || data.groom_photo);
-                safeSetValue('bride_photo', data.background_section_3 || data.bride_photo);
-                safeSetValue('hero_image', data.hero_background_image || data.hero_image);
-                safeSetValue('livestreaming_image', data.livestreaming_image);
-
-                // Show existing images
-                const imageStyle = 'max-width: 200px; max-height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;';
-
-                if (data.background_section_1 || data.background_image) {
-                    const bgImageSrc = data.background_section_1 || data.background_image;
-                    safeSetHTML('background_image_preview', `<img src="${bgImageSrc}" style="${imageStyle}">`);
-                }
-
-                if (data.background_section_2 || data.groom_photo) {
-                    const groomPhotoSrc = data.background_section_2 || data.groom_photo;
-                    safeSetHTML('groom_photo_preview', `<img src="${groomPhotoSrc}" style="${imageStyle}">`);
-                }
-
-                if (data.background_section_3 || data.bride_photo) {
-                    const bridePhotoSrc = data.background_section_3 || data.bride_photo;
-                    safeSetHTML('bride_photo_preview', `<img src="${bridePhotoSrc}" style="${imageStyle}">`);
-                }
-
-                if (data.hero_background_image || data.hero_image) {
-                    const heroImageSrc = data.hero_background_image || data.hero_image;
-                    safeSetHTML('hero_image_preview', `<img src="${heroImageSrc}" style="${imageStyle}">`);
-                }
-
-                if (data.livestreaming_image) {
-                    safeSetHTML('livestreaming_image_preview', `<img src="${data.livestreaming_image}" style="${imageStyle}">`);
-                }
-
-                // Gallery images
-                if (data.gallery_images && data.gallery_images.length > 0) {
-                    const galleryPreview = document.getElementById('gallery_images_preview');
-                    if (galleryPreview) {
-                        galleryPreview.innerHTML = '';
-                        data.gallery_images.forEach(url => {
-                            const div = document.createElement('div');
-                            div.innerHTML = `<img src="${url}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0;">`;
-                            galleryPreview.appendChild(div);
-                        });
-                    }
-                }
-
-                    console.log('✅ Data berhasil dimuat!');
-            } catch (error) {
-                console.error('❌ Error in fillFormData:', error);
-                console.error('Error message:', error.message);
-                console.error('Error stack:', error.stack);
-                throw error; // Re-throw to be caught by loadData
             }
         }
 
-        // Simpan semua data
         async function saveData() {
             const btn = event.target;
             btn.classList.add('loading');
             btn.textContent = '💾 Menyimpan...';
 
             try {
-                // Upload images if new files are selected
                 const backgroundImageFile = document.getElementById('background_image_file').files[0];
                 const groomPhotoFile = document.getElementById('groom_photo_file').files[0];
                 const bridePhotoFile = document.getElementById('bride_photo_file').files[0];
                 const heroImageFile = document.getElementById('hero_image_file').files[0];
+                const livestreamingImageFile = document.getElementById('livestreaming_image_file').files[0];
                 const galleryImagesFiles = document.getElementById('gallery_images_files').files;
 
                 let backgroundImageUrl = document.getElementById('background_image').value;
@@ -1145,52 +952,19 @@
                 let bridePhotoUrl = document.getElementById('bride_photo').value;
                 let heroImageUrl = document.getElementById('hero_image').value;
                 let livestreamingImageUrl = document.getElementById('livestreaming_image').value;
-                let galleryImagesUrls = [];
+                let galleryImagesUrls = currentProject.gallery_images || [];
 
-                // Upload background image
-                if (backgroundImageFile) {
-                    btn.textContent = '📤 Mengupload background...';
-                    backgroundImageUrl = await uploadImage(backgroundImageFile, 'background_image');
-                }
+                if (backgroundImageFile) backgroundImageUrl = await uploadImage(backgroundImageFile);
+                if (groomPhotoFile) groomPhotoUrl = await uploadImage(groomPhotoFile);
+                if (bridePhotoFile) bridePhotoUrl = await uploadImage(bridePhotoFile);
+                if (heroImageFile) heroImageUrl = await uploadImage(heroImageFile);
+                if (livestreamingImageFile) livestreamingImageUrl = await uploadImage(livestreamingImageFile);
 
-                // Upload groom photo
-                if (groomPhotoFile) {
-                    btn.textContent = '📤 Mengupload foto pria...';
-                    groomPhotoUrl = await uploadImage(groomPhotoFile, 'groom_photo');
-                }
-
-                // Upload bride photo
-                if (bridePhotoFile) {
-                    btn.textContent = '📤 Mengupload foto wanita...';
-                    bridePhotoUrl = await uploadImage(bridePhotoFile, 'bride_photo');
-                }
-
-                // Upload hero image
-                if (heroImageFile) {
-                    btn.textContent = '📤 Mengupload hero image...';
-                    heroImageUrl = await uploadImage(heroImageFile, 'hero_image');
-                }
-
-                // Upload livestreaming image
-                const livestreamingImageFile = document.getElementById('livestreaming_image_file').files[0];
-                if (livestreamingImageFile) {
-                    btn.textContent = '📤 Mengupload livestreaming image...';
-                    livestreamingImageUrl = await uploadImage(livestreamingImageFile, 'livestreaming_image');
-                }
-
-                // Upload gallery images
                 if (galleryImagesFiles && galleryImagesFiles.length > 0) {
-                    btn.textContent = `📤 Mengupload ${galleryImagesFiles.length} gambar gallery...`;
-                    galleryImagesUrls = await uploadGalleryImages(galleryImagesFiles);
+                    const newGalleryUrls = await uploadGalleryImages(galleryImagesFiles);
+                    galleryImagesUrls = [...galleryImagesUrls, ...newGalleryUrls];
                 }
 
-                btn.textContent = '💾 Menyimpan data...';
-
-                // Use current project data
-                let existingData = currentProject || {};
-                let existingId = PROJECT_ID;
-
-                // Build data object with only fields that exist in database schema
                 const data = {
                     template_name: document.getElementById('template_name').value,
                     couple_names: document.getElementById('couple_names').value,
@@ -1206,103 +980,27 @@
                     thank_you_message: document.getElementById('thank_you_message').value,
                     password_protected: document.getElementById('password_protected').checked,
                     invitation_password: document.getElementById('invitation_password').value,
-                    is_published: document.getElementById('is_published').checked
+                    is_published: document.getElementById('is_published').checked,
+                    background_section_1: backgroundImageUrl,
+                    background_section_2: groomPhotoUrl,
+                    background_section_3: bridePhotoUrl,
+                    hero_background_image: heroImageUrl,
+                    livestreaming_image: livestreamingImageUrl,
+                    gallery_images: galleryImagesUrls
                 };
 
-                // Only update image fields if new images were uploaded, otherwise preserve existing
-                if (backgroundImageUrl) {
-                    data.background_section_1 = backgroundImageUrl;
-                } else if (existingData.background_section_1) {
-                    data.background_section_1 = existingData.background_section_1;
-                }
+                const response = await fetch(`${API_BASE}/projects/${PROJECT_ID}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
 
-                if (groomPhotoUrl) {
-                    data.background_section_2 = groomPhotoUrl;
-                } else if (existingData.background_section_2) {
-                    data.background_section_2 = existingData.background_section_2;
-                }
+                if (!response.ok) throw new Error('Failed to save data');
 
-                if (bridePhotoUrl) {
-                    data.background_section_3 = bridePhotoUrl;
-                } else if (existingData.background_section_3) {
-                    data.background_section_3 = existingData.background_section_3;
-                }
+                const result = await response.json();
+                currentProject = result;
 
-                if (heroImageUrl) {
-                    data.hero_background_image = heroImageUrl;
-                } else if (existingData.hero_background_image) {
-                    data.hero_background_image = existingData.hero_background_image;
-                }
-
-                if (livestreamingImageUrl) {
-                    data.livestreaming_image = livestreamingImageUrl;
-                } else if (existingData.livestreaming_image) {
-                    data.livestreaming_image = existingData.livestreaming_image;
-                }
-
-                // Add gallery images only if new ones were uploaded, otherwise preserve existing
-                if (galleryImagesUrls.length > 0) {
-                    data.gallery_images = galleryImagesUrls;
-                } else if (existingData.gallery_images) {
-                    data.gallery_images = existingData.gallery_images;
-                } else {
-                    data.gallery_images = [];
-                }
-
-                // Save using direct fetch to RPC endpoint (bypasses Supabase client cache)
-                console.log('Saving data via direct RPC fetch...');
-                console.log('Data to save:', data);
-
-                let result;
-
-                if (existingId) {
-                    // Update existing record using direct table update (bypasses all RPC/function cache issues)
-                    console.log('Updating existing record via direct table update:', existingId);
-
-                    const { data: updateResult, error: updateError } = await supabase
-                        .from('timeless_content')
-                        .update(data)
-                        .eq('id', existingId)
-                        .select()
-                        .single();
-
-                    if (updateError) {
-                        console.error('Direct update error:', updateError);
-                        throw new Error(`Failed to update data: ${updateError.message}`);
-                    }
-
-                    result = updateResult;
-                    console.log('Update result:', result);
-                } else {
-                    // Insert new record using direct table insert (bypasses all RPC/function cache issues)
-                    console.log('Inserting new record via direct table insert');
-
-                    const { data: insertResult, error: insertError } = await supabase
-                        .from('timeless_content')
-                        .insert(data)
-                        .select()
-                        .single();
-
-                    if (insertError) {
-                        console.error('Direct insert error:', insertError);
-                        throw new Error(`Failed to insert data: ${insertError.message}`);
-                    }
-
-                    result = insertResult;
-                    console.log('Insert result:', result);
-
-                    // Update the URL with the new ID
-                    if (result && result.id) {
-                        const newUrl = `${window.location.pathname}?id=${result.id}`;
-                        window.history.pushState({}, '', newUrl);
-                        existingId = result.id;
-                    }
-                }
-
-                console.log('Save result:', result);
-
-                console.log('✅ Data saved successfully!');
-                showAlert('✅ Data berhasil disimpan ke database! Refresh halaman timeless untuk melihat perubahan.', 'success');
+                showAlert('✅ Data berhasil disimpan!', 'success');
                 btn.textContent = '✅ Berhasil Disimpan!';
 
                 // Clear file inputs
@@ -1310,12 +1008,12 @@
                 document.getElementById('groom_photo_file').value = '';
                 document.getElementById('bride_photo_file').value = '';
                 document.getElementById('hero_image_file').value = '';
+                document.getElementById('livestreaming_image_file').value = '';
                 document.getElementById('gallery_images_files').value = '';
 
                 setTimeout(() => {
                     btn.textContent = '💾 Simpan Semua Perubahan';
                     btn.classList.remove('loading');
-                    // Reload to show updated images
                     loadData();
                 }, 2000);
 
@@ -1327,69 +1025,29 @@
             }
         }
 
-        // Tampilkan alert
         function showAlert(message, type) {
             const alert = document.getElementById('alert');
             alert.textContent = message;
             alert.className = 'alert ' + type;
             alert.style.display = 'block';
-
-            setTimeout(() => {
-                alert.style.display = 'none';
-            }, 5000);
+            setTimeout(() => { alert.style.display = 'none'; }, 5000);
         }
 
-        // Load data saat halaman dibuka
-        // Toggle password field visibility
         function initializePasswordToggle() {
             const checkbox = document.getElementById('password_protected');
             const passwordField = document.getElementById('password-field');
-
             if (checkbox && passwordField) {
-                checkbox.addEventListener('change', function() {
+                checkbox.addEventListener('change', function () {
                     passwordField.style.display = this.checked ? 'block' : 'none';
                 });
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            console.log('Current URL:', window.location.href);
-            console.log('PROJECT_ID:', PROJECT_ID);
-
-            // Check if PROJECT_ID is provided
-            if (!PROJECT_ID || PROJECT_ID === 'null' || PROJECT_ID === 'undefined') {
-                const currentUrl = window.location.href;
-                const storedId = localStorage.getItem('editProjectId');
-                console.error('No valid project ID!');
-                console.error('URL:', currentUrl);
-                console.error('Stored ID:', storedId);
-
-                // Show error message with more details
-                document.body.innerHTML = `
-                    <div style="max-width: 600px; margin: 100px auto; padding: 40px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; font-family: system-ui;">
-                        <h1 style="color: #ef4444; margin-bottom: 20px;">❌ Error</h1>
-                        <p style="font-size: 18px; color: #333; margin-bottom: 20px;">
-                            No project ID provided in URL
-                        </p>
-                        <p style="font-size: 14px; color: #666; margin-bottom: 30px;">
-                            This page requires a project ID parameter.<br>
-                            Example: <code>edit.html?id=123</code>
-                        </p>
-                        <a href="dashboard.html" style="display: inline-block; background: #f8fafc; color: white; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 500;">
-                            ← Back to Dashboard
-                        </a>
-                    </div>
-                `;
-                return;
-            }
-
-            // Initialize navigation
             initNavigation();
-
             loadData();
             initializePasswordToggle();
 
-            // Add file input change listeners
             document.getElementById('background_image_file').addEventListener('change', () => previewImage('background_image_file', 'background_image_preview'));
             document.getElementById('groom_photo_file').addEventListener('change', () => previewImage('groom_photo_file', 'groom_photo_preview'));
             document.getElementById('bride_photo_file').addEventListener('change', () => previewImage('bride_photo_file', 'bride_photo_preview'));
@@ -1399,4 +1057,5 @@
         });
     </script>
 </body>
+
 </html>

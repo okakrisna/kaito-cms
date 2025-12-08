@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -246,10 +247,21 @@
             font-size: 24px;
         }
 
-        .stat-icon.blue { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); }
-        .stat-icon.green { background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); }
-        .stat-icon.orange { background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%); }
-        .stat-icon.red { background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%); }
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+        }
 
         .stat-trend {
             padding: 4px 8px;
@@ -632,7 +644,9 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         @media (max-width: 1024px) {
@@ -681,6 +695,7 @@
         }
     </style>
 </head>
+
 <body>
     <aside class="sidebar">
         <div class="sidebar-logo">
@@ -795,13 +810,16 @@
                         <span id="selected-count">0</span> projects selected
                     </div>
                     <div class="bulk-actions">
-                        <button onclick="bulkPublish()" class="btn btn-sm" style="background: var(--secondary); color: white;">
+                        <button onclick="bulkPublish()" class="btn btn-sm"
+                            style="background: var(--secondary); color: white;">
                             ✅ Publish
                         </button>
-                        <button onclick="bulkUnpublish()" class="btn btn-sm" style="background: var(--accent); color: white;">
+                        <button onclick="bulkUnpublish()" class="btn btn-sm"
+                            style="background: var(--accent); color: white;">
                             ⏸️ Unpublish
                         </button>
-                        <button onclick="bulkDelete()" class="btn btn-sm" style="background: var(--danger); color: white;">
+                        <button onclick="bulkDelete()" class="btn btn-sm"
+                            style="background: var(--danger); color: white;">
                             🗑️ Delete
                         </button>
                         <button onclick="clearSelection()" class="btn btn-sm btn-secondary">
@@ -830,8 +848,8 @@
     </main>
 
     <script>
-        const SUPABASE_URL = 'https://fnewihswvgtgzzsfaeis.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuZXdpaHN3dmd0Z3p6c2ZhZWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5NzAwNzcsImV4cCI6MjA3OTU0NjA3N30.0OiXAfBDe5qGw8us5i9rjfNR75XdS0RlFojhy_RhKsY';
+        // Local API Configuration
+        const API_BASE = '/api';
 
         let allProjects = [];
         let filteredProjects = [];
@@ -842,18 +860,15 @@
                 document.getElementById('projects-grid').style.display = 'none';
                 document.getElementById('empty-state').style.display = 'none';
 
-                // Only fetch projects with status 'in_progress' (not completed)
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/timeless_content?select=*&status=eq.in_progress&order=created_at.desc`, {
-                    headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY
-                    }
-                });
+                // Fetch projects from local API
+                const response = await fetch(`${API_BASE}/projects`);
 
                 if (!response.ok) throw new Error('Failed to load projects');
 
                 allProjects = await response.json();
-                console.log('Dashboard loaded projects (in_progress only):', allProjects);
+                console.log('Dashboard loaded projects:', allProjects);
+
+                // Filter for dashboard (active/draft/in_progress)
                 filteredProjects = allProjects;
 
                 updateStats();
@@ -870,7 +885,7 @@
                 console.error('Error loading projects:', error);
                 document.getElementById('loading').innerHTML = `
                     <div class="spinner"></div>
-                    <p style="color: var(--danger);">Error loading projects. Please refresh the page.</p>
+                    <p style="color: var(--danger);">Error loading projects: ${error.message}</p>
                 `;
             }
         }
@@ -890,13 +905,6 @@
         function renderProjects() {
             const grid = document.getElementById('projects-grid');
 
-            console.log('=== RENDERING PROJECTS ===');
-            console.log('Filtered projects count:', filteredProjects.length);
-            if (filteredProjects.length > 0) {
-                console.log('First project sample:', filteredProjects[0]);
-                console.log('First project ID:', filteredProjects[0].id);
-            }
-
             if (filteredProjects.length === 0) {
                 grid.innerHTML = `
                     <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-secondary);">
@@ -906,25 +914,36 @@
                 return;
             }
 
-            grid.innerHTML = filteredProjects.map(project => `
+            grid.innerHTML = filteredProjects.map(project => {
+                // Determine thumbnail
+                let thumbnailHtml = '';
+                if (project.hero_image || project.background_section_1) {
+                    const bgImage = project.hero_image || project.background_section_1;
+                    thumbnailHtml = `<div class="project-thumbnail" style="background-image: url('${bgImage}'); background-size: cover; background-position: center;"></div>`;
+                } else {
+                    const initial = (project.couple_names || '?').charAt(0);
+                    const isElegant = project.template_name === 'elegant';
+                    thumbnailHtml = `<div class="project-thumbnail ${isElegant ? 'elegant' : ''}">${initial}</div>`;
+                }
+
+                return `
                 <div class="project-card">
                     <div class="project-checkbox-wrapper">
                         <input type="checkbox" class="project-checkbox" data-project-id="${project.id}"
                                onchange="updateSelection()">
                     </div>
-                    <div class="project-thumbnail ${project.template_name || 'timeless'}">
-                        <div class="template-badge">${(project.template_name || 'timeless').toUpperCase()}</div>
-                        <div class="status-badge ${project.status || 'draft'}">${project.status || 'draft'}</div>
-                        ${project.password_protected ? '🔒' : '💍'}
-                        ${!project.is_published ? '<div class="unpublished-badge">UNPUBLISHED</div>' : ''}
-                    </div>
+                    ${thumbnailHtml}
+                    <div class="template-badge">${(project.template_name || 'timeless').toUpperCase()}</div>
+                    <div class="status-badge ${project.status || 'draft'}">${project.status || 'draft'}</div>
+                    ${project.password_protected ? '🔒' : ''}
+                    ${!project.is_published ? '<div class="unpublished-badge">UNPUBLISHED</div>' : ''}
+                    
                     <div class="project-content">
                         <div class="project-header">
                             <h3 class="project-title">${project.couple_names || 'Untitled Wedding'}</h3>
                             <div class="project-meta">
                                 <span>📅 ${project.wedding_date || 'No date'}</span>
                                 <span>👁️ ${project.views_count || 0}</span>
-                                ${project.rsvp_count ? `<span>💌 ${project.rsvp_count}</span>` : ''}
                             </div>
                         </div>
                         <div class="project-actions">
@@ -939,34 +958,14 @@
                             </button>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         function editProject(id) {
-            console.log('=== EDIT PROJECT CALLED ===');
-            console.log('ID received:', id);
-            console.log('Type:', typeof id);
-            console.log('ID stringified:', String(id));
-
-            // Convert to string and validate
             const cleanId = String(id).trim();
-
-            if (!cleanId || cleanId === 'undefined' || cleanId === 'null' || cleanId === '') {
-                alert('Error: Invalid project ID');
-                console.error('Invalid ID!');
-                return;
-            }
-
-            // Store in localStorage
-            localStorage.setItem('editProjectId', cleanId);
-
-            // Create clean URL with encoded ID
-            const editUrl = `edit.html?id=${encodeURIComponent(cleanId)}`;
-            console.log('Clean URL:', editUrl);
-
-            // Navigate
-            window.location.href = editUrl;
+            if (!cleanId) return;
+            window.location.href = `edit.html?id=${encodeURIComponent(cleanId)}`;
         }
 
         function previewProject(slug, template) {
@@ -995,14 +994,9 @@
 
             try {
                 for (const projectId of selectedProjects) {
-                    await fetch(`${SUPABASE_URL}/rest/v1/timeless_content?id=eq.${projectId}`, {
+                    await fetch(`${API_BASE}/projects/${projectId}`, {
                         method: 'PATCH',
-                        headers: {
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY,
-                            'Content-Type': 'application/json',
-                            'Prefer': 'return=minimal'
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ is_published: true })
                     });
                 }
@@ -1020,14 +1014,9 @@
 
             try {
                 for (const projectId of selectedProjects) {
-                    await fetch(`${SUPABASE_URL}/rest/v1/timeless_content?id=eq.${projectId}`, {
+                    await fetch(`${API_BASE}/projects/${projectId}`, {
                         method: 'PATCH',
-                        headers: {
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY,
-                            'Content-Type': 'application/json',
-                            'Prefer': 'return=minimal'
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ is_published: false })
                     });
                 }
@@ -1045,12 +1034,8 @@
 
             try {
                 for (const projectId of selectedProjects) {
-                    await fetch(`${SUPABASE_URL}/rest/v1/timeless_content?id=eq.${projectId}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY
-                        }
+                    await fetch(`${API_BASE}/projects/${projectId}`, {
+                        method: 'DELETE'
                     });
                 }
                 alert(`✅ Successfully deleted ${selectedProjects.size} project(s)!`);
@@ -1065,18 +1050,10 @@
             if (!confirm(`Mark "${name}" as completed?\n\nThis will move the project to Orders page.`)) return;
 
             try {
-                // Update status to 'completed'
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/timeless_content?id=eq.${id}`, {
+                const response = await fetch(`${API_BASE}/projects/${id}`, {
                     method: 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=minimal'
-                    },
-                    body: JSON.stringify({
-                        status: 'completed'
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'completed' })
                 });
 
                 if (!response.ok) throw new Error('Failed to update project status');
@@ -1103,7 +1080,7 @@
             });
 
             filteredProjects.sort((a, b) => {
-                switch(sortBy) {
+                switch (sortBy) {
                     case 'created_desc':
                         return new Date(b.created_at) - new Date(a.created_at);
                     case 'created_asc':
@@ -1132,4 +1109,5 @@
         window.addEventListener('DOMContentLoaded', loadProjects);
     </script>
 </body>
+
 </html>

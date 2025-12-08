@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -243,6 +244,7 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -339,6 +341,7 @@
             from {
                 transform: scale(0);
             }
+
             to {
                 transform: scale(1);
             }
@@ -582,6 +585,7 @@
         }
     </style>
 </head>
+
 <body>
     <aside class="sidebar">
         <div class="sidebar-logo">
@@ -654,7 +658,8 @@
                             </div>
                             <div class="template-info">
                                 <h3>Timeless</h3>
-                                <p>Classic and elegant design with smooth animations. Perfect for traditional weddings.</p>
+                                <p>Classic and elegant design with smooth animations. Perfect for traditional weddings.
+                                </p>
                             </div>
                         </div>
 
@@ -713,7 +718,8 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="wedding-date">Wedding Date <span class="required">*</span></label>
-                                <input type="text" id="wedding-date" placeholder="e.g., SATURDAY, 25 DECEMBER 2025" required>
+                                <input type="text" id="wedding-date" placeholder="e.g., SATURDAY, 25 DECEMBER 2025"
+                                    required>
                                 <span class="form-hint">Enter the display format you want</span>
                             </div>
                             <div class="form-group">
@@ -721,7 +727,8 @@
                                 <select id="project-status">
                                     <option value="in_progress" selected>In Progress (working on it)</option>
                                 </select>
-                                <small style="color: #64748b; margin-top: 4px; display: block;">Projects start as "In Progress" and can be marked as complete later</small>
+                                <small style="color: #64748b; margin-top: 4px; display: block;">Projects start as "In
+                                    Progress" and can be marked as complete later</small>
                             </div>
                         </div>
 
@@ -790,8 +797,8 @@
     </main>
 
     <script>
-        const SUPABASE_URL = 'https://fnewihswvgtgzzsfaeis.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuZXdpaHN3dmd0Z3p6c2ZhZWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5NzAwNzcsImV4cCI6MjA3OTU0NjA3N30.0OiXAfBDe5qGw8us5i9rjfNR75XdS0RlFojhy_RhKsY';
+        // Local API Configuration
+        const API_BASE = '/api';
 
         let selectedTemplate = null;
         let currentStep = 1;
@@ -901,13 +908,10 @@
                     thank_you_message: ''
                 };
 
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/timeless_content`, {
+                const response = await fetch(`${API_BASE}/projects`, {
                     method: 'POST',
                     headers: {
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=representation'
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(projectData)
                 });
@@ -918,10 +922,10 @@
                 }
 
                 const result = await response.json();
-                const projectId = result[0].id;
+                const projectId = result.id;
 
                 console.log('✅ Project created with ID:', projectId);
-                console.log('📝 Project data:', result[0]);
+                console.log('📝 Project data:', result);
 
                 // Store in localStorage BEFORE redirect
                 localStorage.setItem('editProjectId', projectId);
@@ -970,4 +974,5 @@
         });
     </script>
 </body>
+
 </html>
