@@ -787,8 +787,11 @@
                         </div>
                         <select id="filter-template">
                             <option value="">All Templates</option>
-                            <option value="timeless">Timeless</option>
-                            <option value="elegant">Elegant</option>
+                            <option value="tema-1">Tema 1</option>
+                            <option value="tema-2">Tema 2</option>
+                            <option value="tema-3">Tema 3</option>
+                            <option value="tema-4">Tema 4</option>
+                            <option value="tema-5">Tema 5</option>
                         </select>
                         <select id="filter-status">
                             <option value="">All Status</option>
@@ -922,8 +925,13 @@
                     thumbnailHtml = `<div class="project-thumbnail" style="background-image: url('${bgImage}'); background-size: cover; background-position: center;"></div>`;
                 } else {
                     const initial = (project.couple_names || '?').charAt(0);
-                    const isElegant = project.template_name === 'elegant';
-                    thumbnailHtml = `<div class="project-thumbnail ${isElegant ? 'elegant' : ''}">${initial}</div>`;
+                    // Simple classes for default styling
+                    let themeClass = '';
+                    if (project.template_name === 'tema-2' || project.template_name === 'elegant') themeClass = 'elegant';
+                    if (project.template_name === 'tema-3') themeClass = 'classic';
+                    if (project.template_name === 'tema-4') themeClass = 'autumn';
+                    if (project.template_name === 'tema-5') themeClass = 'nature';
+                    thumbnailHtml = `<div class="project-thumbnail ${themeClass}">${initial}</div>`;
                 }
 
                 return `
@@ -969,7 +977,14 @@
         }
 
         function previewProject(slug, template) {
-            const templatePath = template === 'elegant' ? '/elegant/' : '/timeless/';
+            let templatePath = '/tema-1/';
+            if (template === 'tema-2' || template === 'elegant') templatePath = '/tema-2/';
+            if (template === 'tema-3') templatePath = '/tema-3/';
+            if (template === 'tema-4') templatePath = '/tema-4/';
+            if (template === 'tema-5') templatePath = '/tema-5/';
+            // Fallback for timeless or undefined
+            if (template === 'timeless') templatePath = '/tema-1/';
+
             window.open(`${templatePath}?slug=${slug}`, '_blank');
         }
 

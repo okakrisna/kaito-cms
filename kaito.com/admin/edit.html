@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -414,6 +414,111 @@
                 grid-template-columns: 1fr;
             }
         }
+        /* Preview Panel */
+        .content-wrapper {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 24px;
+        }
+
+        .edit-panel {
+            flex: 1;
+            max-width: 800px;
+            min-width: 0;
+        }
+
+        .preview-panel {
+            width: 380px;
+            min-width: 380px;
+            padding: 20px;
+            background: #1a1a2e;
+            border-radius: 16px;
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .preview-header h3 {
+            color: white;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .preview-refresh-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .mobile-frame {
+            width: 320px;
+            height: 640px;
+            background: #000;
+            border-radius: 40px;
+            padding: 10px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 0 0 3px #333;
+        }
+
+        .mobile-frame::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 24px;
+            background: #000;
+            border-radius: 16px;
+            z-index: 10;
+        }
+
+        .mobile-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 32px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+
+        .mobile-screen iframe {
+            width: 430px;
+            height: 932px;
+            border: none;
+            transform: scale(0.70);
+            transform-origin: top left;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+
+
+        .preview-url {
+            color: rgba(255,255,255,0.5);
+            font-size: 11px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 1200px) {
+            .preview-panel { display: none; }
+            .edit-panel { max-width: 100%; }
+        }
     </style>
 </head>
 
@@ -465,7 +570,7 @@
             </div>
         </div>
 
-        <div class="container">
+        <div class="content-wrapper"><div class="edit-panel">
             <div id="alert" class="alert"></div>
             <!-- Template field (hidden, for data integrity) -->
             <input type="hidden" id="template_name">
@@ -654,6 +759,67 @@
                 </div>
             </div>
 
+            <!-- Section: Love Story -->
+            <div class="section-content" id="section-story">
+                <div class="section-header">
+                    <h1>Love Story</h1>
+                    <p>Tell your love story</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Your Story</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Love Story Text</label>
+                        <textarea id="love_story_text" rows="8" placeholder="Tell your love story here..."></textarea>
+                        <p class="help-text">Use double line breaks for new paragraphs</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Gift/Bank -->
+            <div class="section-content" id="section-gift">
+                <div class="section-header">
+                    <h1>Gift / Bank Details</h1>
+                    <p>Bank account for wedding gifts</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Bank Account</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" id="bank_name" placeholder="e.g., BANK BCA">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="bank_account" placeholder="e.g., 1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Holder Name</label>
+                        <input type="text" id="bank_holder" placeholder="e.g., JOHN SMITH">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Media -->
+            <div class="section-content" id="section-media">
+                <div class="section-header">
+                    <h1>Media</h1>
+                    <p>Video and other media</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>YouTube Video</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>YouTube Embed URL</label>
+                        <input type="url" id="youtube_video" placeholder="https://www.youtube.com/embed/xxxxx">
+                        <p class="help-text">Use the embed format, not regular YouTube link</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Section: Settings -->
             <div class="section-content" id="section-settings">
                 <div class="section-header">
@@ -713,6 +879,22 @@
         <button class="btn btn-primary btn-save" onclick="saveData()">
             💾 Save All Changes
         </button>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h3> Live Preview</h3>
+                    <button class="preview-refresh-btn" onclick="refreshPreview()"> Refresh</button>
+                </div>
+                <div class="mobile-frame">
+                    <div class="mobile-screen">
+                        <iframe id="preview-iframe" src="about:blank"></iframe>
+                    </div>
+                </div>
+                <p class="preview-url" id="preview-url">Loading...</p>
+            </div>
+        </div>
     </main>
 
     <script>
@@ -767,6 +949,26 @@
                     showSection(sectionName, this);
                 });
             });
+        }
+
+        // Load preview iframe
+        function loadPreview(data) {
+            if (!data || !data.slug || !data.template_name) return;
+            var previewUrl = '/' + data.template_name + '/?slug=' + data.slug;
+            var iframe = document.getElementById('preview-iframe');
+            var urlDisplay = document.getElementById('preview-url');
+            if (iframe) iframe.src = previewUrl;
+            if (urlDisplay) urlDisplay.textContent = previewUrl;
+        }
+
+        // Refresh preview
+        function refreshPreview() {
+            var iframe = document.getElementById('preview-iframe');
+            if (iframe && iframe.src && iframe.src !== 'about:blank') {
+                iframe.src = iframe.src;
+            } else if (typeof currentProject !== 'undefined' && currentProject) {
+                loadPreview(currentProject);
+            }
         }
 
         // Preview single image
@@ -858,6 +1060,9 @@
                 // Fill form
                 fillFormData(data);
 
+                // Load live preview
+                loadPreview(data);
+
             } catch (error) {
                 console.error('Error loading project:', error);
                 alert('❌ Error loading project. Please try again.');
@@ -906,6 +1111,13 @@
             safeSetValue('ceremony_time', data.ceremony_time);
             safeSetValue('reception_time', data.reception_time);
             safeSetValue('thank_you_message', data.thank_you_message);
+
+            // New fields
+            safeSetValue('love_story_text', data.love_story_text);
+            safeSetValue('bank_name', data.bank_name);
+            safeSetValue('bank_account', data.bank_account);
+            safeSetValue('bank_holder', data.bank_holder);
+            safeSetValue('youtube_video', data.youtube_video);
 
             safeSetValue('background_image', data.background_section_1);
             safeSetValue('groom_photo', data.background_section_2);
@@ -978,6 +1190,12 @@
                     ceremony_time: document.getElementById('ceremony_time').value,
                     reception_time: document.getElementById('reception_time').value,
                     thank_you_message: document.getElementById('thank_you_message').value,
+                    // New fields
+                    love_story_text: document.getElementById('love_story_text').value,
+                    bank_name: document.getElementById('bank_name').value,
+                    bank_account: document.getElementById('bank_account').value,
+                    bank_holder: document.getElementById('bank_holder').value,
+                    youtube_video: document.getElementById('youtube_video').value,
                     password_protected: document.getElementById('password_protected').checked,
                     invitation_password: document.getElementById('invitation_password').value,
                     is_published: document.getElementById('is_published').checked,
@@ -1040,6 +1258,55 @@
                 checkbox.addEventListener('change', function () {
                     passwordField.style.display = this.checked ? 'block' : 'none';
                 });
+            }
+        }
+
+        // Load preview iframe
+        function loadPreview(data) {
+            if (!data || !data.slug || !data.template_name) return;
+            var previewUrl = '/' + data.template_name + '/?slug=' + data.slug;
+            var iframe = document.getElementById('preview-iframe');
+            var urlDisplay = document.getElementById('preview-url');
+            if (iframe) iframe.src = previewUrl;
+            if (urlDisplay) urlDisplay.textContent = previewUrl;
+        }
+
+        // Refresh preview
+        function refreshPreview() {
+            var iframe = document.getElementById('preview-iframe');
+            if (iframe && iframe.src && iframe.src !== 'about:blank') {
+                iframe.src = iframe.src;
+            } else if (typeof currentProject !== 'undefined' && currentProject) {
+                loadPreview(currentProject);
+            }
+        }
+
+        // Preview single image when file is selected
+        function previewImage(inputId, previewId) {
+            var input = document.getElementById(inputId);
+            var preview = document.getElementById(previewId);
+            if (input && preview && input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = '<div style="margin-top: 8px;"><img src="' + e.target.result + '" style="max-width: 200px; max-height: 200px; object-fit: cover; border-radius: 8px;"><span style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Will be uploaded on Save</span></div>';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Preview multiple gallery images
+        function previewGalleryImages(inputId, previewId) {
+            var input = document.getElementById(inputId);
+            var preview = document.getElementById(previewId);
+            if (input && preview && input.files) {
+                preview.innerHTML = '';
+                for (var i = 0; i < input.files.length; i++) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML += '<div style="display: inline-block; margin: 4px;"><img src="' + e.target.result + '" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;"></div>';
+                    };
+                    reader.readAsDataURL(input.files[i]);
+                }
             }
         }
 

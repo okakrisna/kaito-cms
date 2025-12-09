@@ -42,10 +42,27 @@ const saveDb = (data) => {
 
 // --- API Endpoints ---
 
-// Get all projects
+// Get all projects (or single by slug)
 app.get('/api/projects', (req, res) => {
     const db = loadDb();
     let projects = db.projects || [];
+
+    // Filter by slug (returns single project - the NEWEST one if duplicates exist)
+    const slug = req.query.slug;
+    if (slug) {
+        // Find all projects with this slug, sort by created_at descending, take first (newest)
+        const matchingProjects = projects
+            .filter(p => p.slug === slug)
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+        if (matchingProjects.length > 0) {
+            return res.json(matchingProjects[0]);
+        } else {
+            return res.status(404).json({ error: 'Project not found' });
+        }
+    }
+
+    // Filter by status
     const status = req.query.status;
     if (status) {
         projects = projects.filter(p => p.status === status);
